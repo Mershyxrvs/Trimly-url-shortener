@@ -9,9 +9,13 @@
 ## Architecture
 
 - React 18 + Vite, JavaScript only. Path alias `@/` → `src/` (wired in both `vite.config.js` and `jsconfig.json`).
-- Backend is a **remote Supabase project** (auth, `urls`/`clicks` tables, `qrs` + `profile_pic` storage buckets). No migrations or local DB in the repo — schema is managed in the Supabase dashboard.
+- Backend is a **remote Supabase project** (auth, `urls`/`clicks` tables, `qrs` + `profile_pic` storage buckets). No migration tooling — DB changes ship as hand-run SQL:
+  - `supabase/schema.sql` — fresh-project bootstrap (tables + buckets)
+  - `supabase/hardening.sql` — unique indexes, RLS policies, storage rules
+  Apply via Supabase Dashboard → SQL Editor. RLS includes an anon-read policy on `urls` — required by the public redirect flow (`getLongUrl` runs unauthenticated).
 - All routes live in `src/App.jsx` (`createBrowserRouter`). The root-level catch-all `/:id` is the public short-link redirect handler; protected pages are wrapped in `<RequireAuth>`.
 - Both `package-lock.json` and `yarn.lock` are tracked. This workspace uses **npm**; don't introduce yarn commands.
+- **Planned migration: Supabase → AWS** (Lambda + API Gateway + S3). Until then, keep ALL backend calls inside `src/db/*` modules — UI components must never import the supabase client directly (`src/context.jsx` is the only sanctioned exception, for auth-state sync). This keeps the future swap to fetch-based API clients confined to one folder.
 
 ## Environment
 
