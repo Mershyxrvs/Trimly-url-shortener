@@ -128,11 +128,13 @@ const LinkPage = () => {
               )}
             </Button>
           </div>
-          <img
-            src={url?.qr}
-            className="w-full self-center rounded-3xl border-8 border-dashed border-max-yellow bg-white p-2 object-contain shadow-multi sm:self-start"
-            alt="qr code"
-          />
+          {url?.qr && (
+            <img
+              src={url?.qr}
+              className="w-full self-center rounded-3xl border-8 border-dashed border-max-yellow bg-white p-2 object-contain shadow-multi sm:self-start"
+              alt="qr code"
+            />
+          )}
         </div>
 
         <Card className="border-max-cyan shadow-multi-lg sm:w-3/5">

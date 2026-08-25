@@ -157,7 +157,11 @@ export async function createUrl({title, longUrl, customUrl, user_id}, qrcode) {
 
   if (updateError) {
     console.error(updateError);
-    return [data];
+    /* Never ship a half-created link: roll back file and row, let the
+       user retry cleanly. */
+    await supabase.storage.from("qrs").remove([fileName]);
+    await supabase.from("urls").delete().eq("id", data.id);
+    throw new Error("Error creating short URL");
   }
 
   return updated ?? [{...data, qr}];

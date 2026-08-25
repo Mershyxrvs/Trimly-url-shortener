@@ -42,11 +42,13 @@ const LinkCard = ({url = [], fetchUrls, index = 0}) => {
     <div
       className={`relative flex flex-col gap-5 rounded-3xl border-4 ${accent.border} ${accent.shadow} bg-max-muted/80 p-5 backdrop-blur-sm transition-all duration-300 ease-out hover:-translate-y-1 hover:rotate-[0.5deg] hover:shadow-multi-lg md:flex-row`}
     >
-      <img
-        src={url?.qr}
-        className="h-32 self-start rounded-2xl border-4 border-dashed border-max-cyan bg-white/95 object-contain p-1"
-        alt="qr code"
-      />
+      {url?.qr && (
+        <img
+          src={url?.qr}
+          className="h-32 self-start rounded-2xl border-4 border-dashed border-max-cyan bg-white/95 object-contain p-1"
+          alt="qr code"
+        />
+      )}
       <Link to={`/link/${url?.id}`} className="flex flex-1 flex-col gap-1">
         <span className="font-heading text-2xl font-black uppercase tracking-tight text-white text-shadow-single md:text-3xl">
           {url?.title}
