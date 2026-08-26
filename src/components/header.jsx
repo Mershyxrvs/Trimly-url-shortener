@@ -29,7 +29,7 @@ const Header = () => {
           className="inline-block transition-transform duration-300 hover:rotate-3 hover:scale-110"
         >
           <img
-            src="/logo.png"
+            src="/logo.svg"
             className="h-14 drop-shadow-[0_0_12px_rgba(255,58,242,0.5)] md:h-16"
             alt="Trimly Logo"
           />

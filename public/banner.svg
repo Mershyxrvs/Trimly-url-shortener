@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#18113A"/>
+      <stop offset="50%" stop-color="#1A0533"/>
+      <stop offset="100%" stop-color="#0B1628"/>
+    </linearGradient>
+    <linearGradient id="trim" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FF3AF2"/>
+      <stop offset="50%" stop-color="#7B2FFF"/>
+      <stop offset="100%" stop-color="#00F5D4"/>
+    </linearGradient>
+    <linearGradient id="warm" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFE600"/>
+      <stop offset="100%" stop-color="#FF6B35"/>
+    </linearGradient>
+    <linearGradient id="cool" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00F5D4"/>
+      <stop offset="100%" stop-color="#7B2FFF"/>
+    </linearGradient>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="8" result="blur"/>
+      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1200" height="300" fill="url(#bg)"/>
+
+  <!-- Decorative floating shapes -->
+  <circle cx="100" cy="60" r="35" fill="#FF3AF2" opacity="0.12"/>
+  <circle cx="1100" cy="250" r="50" fill="#00F5D4" opacity="0.1"/>
+  <circle cx="900" cy="50" r="20" fill="#FFE600" opacity="0.15"/>
+  <circle cx="200" cy="240" r="15" fill="#7B2FFF" opacity="0.2"/>
+  <circle cx="700" cy="260" r="25" fill="#FF3AF2" opacity="0.08"/>
+
+  <!-- Decorative dots pattern -->
+  <g fill="#FF3AF2" opacity="0.06">
+    <circle cx="50" cy="50" r="3"/><circle cx="50" cy="70" r="3"/><circle cx="50" cy="90" r="3"/>
+    <circle cx="70" cy="50" r="3"/><circle cx="70" cy="70" r="3"/><circle cx="70" cy="90" r="3"/>
+    <circle cx="90" cy="50" r="3"/><circle cx="90" cy="70" r="3"/><circle cx="90" cy="90" r="3"/>
+  </g>
+  <g fill="#00F5D4" opacity="0.06">
+    <circle cx="1110" cy="50" r="3"/><circle cx="1110" cy="70" r="3"/><circle cx="1110" cy="90" r="3"/>
+    <circle cx="1130" cy="50" r="3"/><circle cx="1130" cy="70" r="3"/><circle cx="1130" cy="90" r="3"/>
+    <circle cx="1150" cy="50" r="3"/><circle cx="1150" cy="70" r="3"/><circle cx="1150" cy="90" r="3"/>
+  </g>
+
+  <!-- Decorative wavy line -->
+  <path d="M0 280 Q200 240 400 260 T800 240 T1200 260"
+        fill="none" stroke="url(#cool)" stroke-width="2" opacity="0.15"/>
+
+  <!-- Lightning bolt icon (left) -->
+  <g transform="translate(120, 65)" filter="url(#glow)">
+    <path d="M50 0 L22 70 L44 70 L28 125 L82 48 L58 48 Z"
+          fill="url(#trim)" stroke="#FFE600" stroke-width="3" stroke-linejoin="round"/>
+  </g>
+
+  <!-- TRIMLY text -->
+  <text x="230" y="155" font-family="'Outfit','Arial Black',sans-serif"
+        font-weight="900" font-size="96" fill="url(#trim)" letter-spacing="-3">
+    TRIMLY
+  </text>
+
+  <!-- Tagline -->
+  <text x="234" y="200" font-family="'DM Sans','Arial',sans-serif"
+        font-weight="700" font-size="22" fill="#FF3AF2" opacity="0.75"
+        letter-spacing="6">SHORT LINKS, BIG VIBES</text>
+
+  <!-- Accent underline -->
+  <rect x="234" y="210" width="340" height="4" rx="2" fill="url(#warm)" opacity="0.6"/>
+
+  <!-- Right-side decorative elements -->
+  <g transform="translate(1020, 100)" opacity="0.3">
+    <rect x="0" y="0" width="12" height="12" rx="3" fill="#FFE600" transform="rotate(45 6 6)"/>
+    <rect x="30" y="20" width="8" height="8" rx="2" fill="#FF3AF2" transform="rotate(45 34 24)"/>
+    <rect x="-20" y="40" width="10" height="10" rx="2" fill="#00F5D4" transform="rotate(45 -15 45)"/>
+  </g>
+
+  <!-- Made by text -->
+  <text x="960" y="280" font-family="'DM Sans','Arial',sans-serif"
+        font-weight="600" font-size="13" fill="#FF3AF2" opacity="0.5"
+        letter-spacing="1">made with 💗 by mershy</text>
+</svg>
