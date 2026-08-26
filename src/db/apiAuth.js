@@ -59,3 +59,19 @@ export async function logout() {
   const {error} = await supabase.auth.signOut();
   if (error) throw new Error(error.message);
 }
+
+/**
+ * Quick connectivity check — returns true if Supabase is reachable.
+ * Useful for diagnosing "Failed to fetch" errors.
+ */
+export async function checkSupabaseConnection() {
+  try {
+    const res = await fetch(`${supabaseUrl}/rest/v1/`, {
+      method: "HEAD",
+      signal: AbortSignal.timeout(8000),
+    });
+    return res.ok || res.status === 401 || res.status === 403;
+  } catch {
+    return false;
+  }
+}
