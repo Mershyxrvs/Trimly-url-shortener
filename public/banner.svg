@@ -19,65 +19,111 @@
       <stop offset="100%" stop-color="#7B2FFF"/>
     </linearGradient>
     <filter id="glow">
-      <feGaussianBlur stdDeviation="8" result="blur"/>
+      <feGaussianBlur stdDeviation="6" result="blur"/>
       <feComposite in="SourceGraphic" in2="blur" operator="over"/>
     </filter>
+    <filter id="softglow">
+      <feGaussianBlur stdDeviation="12" result="blur"/>
+      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+    </filter>
+    <clipPath id="bolt-clip">
+      <path d="M35 0 L15 50 L30 50 L20 90 L60 35 L42 35 Z"/>
+    </clipPath>
   </defs>
+
+  <style>
+    @keyframes drift1 { 0%{transform:translate(0,0)} 50%{transform:translate(30px,-20px)} 100%{transform:translate(0,0)} }
+    @keyframes drift2 { 0%{transform:translate(0,0)} 50%{transform:translate(-25px,15px)} 100%{transform:translate(0,0)} }
+    @keyframes drift3 { 0%{transform:translate(0,0)} 50%{transform:translate(20px,25px)} 100%{transform:translate(0,0)} }
+    @keyframes drift4 { 0%{transform:translate(0,0)} 50%{transform:translate(-15px,-30px)} 100%{transform:translate(0,0)} }
+    @keyframes pulse { 0%,100%{opacity:0.6;transform:scale(1)} 50%{opacity:1;transform:scale(1.05)} }
+    @keyframes boltGlow { 0%,100%{filter:url(#glow)} 50%{filter:url(#softglow)} }
+    @keyframes spin { 0%{transform:rotate(0deg)} 100%{transform:rotate(360deg)} }
+    @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+    @keyframes dash { 0%{stroke-dashoffset:0} 100%{stroke-dashoffset:-40} }
+    @keyframes wave { 0%{d:path("M0 280 Q200 240 400 260 T800 240 T1200 260")} 50%{d:path("M0 280 Q200 260 400 240 T800 260 T1200 240")} 100%{d:path("M0 280 Q200 240 400 260 T800 240 T1200 260")} }
+    @keyframes particle { 0%{opacity:0;transform:translateY(0) scale(0)} 20%{opacity:1;transform:scale(1)} 100%{opacity:0;transform:translateY(-60px) scale(0.3)} }
+    @keyframes shimmer { 0%{x:-100} 100%{x:1300} }
+    @keyframes ringPulse { 0%,100%{r:28;opacity:0.15} 50%{r:35;opacity:0.3} }
+  </style>
 
   <!-- Background -->
   <rect width="1200" height="300" fill="url(#bg)"/>
 
-  <!-- Decorative floating shapes -->
-  <circle cx="100" cy="60" r="35" fill="#FF3AF2" opacity="0.12"/>
-  <circle cx="1100" cy="250" r="50" fill="#00F5D4" opacity="0.1"/>
-  <circle cx="900" cy="50" r="20" fill="#FFE600" opacity="0.15"/>
-  <circle cx="200" cy="240" r="15" fill="#7B2FFF" opacity="0.2"/>
-  <circle cx="700" cy="260" r="25" fill="#FF3AF2" opacity="0.08"/>
+  <!-- Animated floating shapes -->
+  <circle cx="100" cy="60" r="35" fill="#FF3AF2" opacity="0.1" style="animation:drift1 8s ease-in-out infinite"/>
+  <circle cx="1100" cy="250" r="50" fill="#00F5D4" opacity="0.08" style="animation:drift2 10s ease-in-out infinite"/>
+  <circle cx="900" cy="50" r="20" fill="#FFE600" opacity="0.12" style="animation:drift3 7s ease-in-out infinite"/>
+  <circle cx="200" cy="240" r="15" fill="#7B2FFF" opacity="0.15" style="animation:drift4 9s ease-in-out infinite"/>
+  <circle cx="700" cy="260" r="25" fill="#FF3AF2" opacity="0.06" style="animation:drift1 11s ease-in-out infinite"/>
+  <circle cx="500" cy="40" r="18" fill="#00F5D4" opacity="0.08" style="animation:drift2 12s ease-in-out infinite"/>
 
-  <!-- Decorative dots pattern -->
-  <g fill="#FF3AF2" opacity="0.06">
-    <circle cx="50" cy="50" r="3"/><circle cx="50" cy="70" r="3"/><circle cx="50" cy="90" r="3"/>
-    <circle cx="70" cy="50" r="3"/><circle cx="70" cy="70" r="3"/><circle cx="70" cy="90" r="3"/>
-    <circle cx="90" cy="50" r="3"/><circle cx="90" cy="70" r="3"/><circle cx="90" cy="90" r="3"/>
-  </g>
-  <g fill="#00F5D4" opacity="0.06">
-    <circle cx="1110" cy="50" r="3"/><circle cx="1110" cy="70" r="3"/><circle cx="1110" cy="90" r="3"/>
-    <circle cx="1130" cy="50" r="3"/><circle cx="1130" cy="70" r="3"/><circle cx="1130" cy="90" r="3"/>
-    <circle cx="1150" cy="50" r="3"/><circle cx="1150" cy="70" r="3"/><circle cx="1150" cy="90" r="3"/>
-  </g>
+  <!-- Pulsing ring behind bolt -->
+  <circle cx="145" cy="110" r="30" fill="none" stroke="#FF3AF2" stroke-width="2" opacity="0.2"
+          style="animation:ringPulse 3s ease-in-out infinite"/>
 
-  <!-- Decorative wavy line -->
-  <path d="M0 280 Q200 240 400 260 T800 240 T1200 260"
-        fill="none" stroke="url(#cool)" stroke-width="2" opacity="0.15"/>
-
-  <!-- Lightning bolt icon (left) -->
-  <g transform="translate(120, 65)" filter="url(#glow)">
+  <!-- Lightning bolt with glow animation -->
+  <g transform="translate(110, 25)" style="animation:boltGlow 4s ease-in-out infinite, float 5s ease-in-out infinite">
     <path d="M50 0 L22 70 L44 70 L28 125 L82 48 L58 48 Z"
           fill="url(#trim)" stroke="#FFE600" stroke-width="3" stroke-linejoin="round"/>
+    <!-- Inner shine -->
+    <path d="M38 20 L30 55 L40 55 L34 85" fill="none" stroke="white" stroke-width="2" opacity="0.4" stroke-linecap="round"/>
   </g>
 
-  <!-- TRIMLY text -->
+  <!-- Sparks from bolt -->
+  <g style="animation:particle 2s ease-in-out infinite">
+    <circle cx="135" cy="60" r="3" fill="#FFE600" opacity="0.8"/>
+  </g>
+  <g style="animation:particle 2.5s ease-in-out infinite 0.5s">
+    <circle cx="155" cy="55" r="2" fill="#FF3AF2" opacity="0.7"/>
+  </g>
+  <g style="animation:particle 3s ease-in-out infinite 1s">
+    <circle cx="125" cy="50" r="2.5" fill="#00F5D4" opacity="0.6"/>
+  </g>
+
+  <!-- TRIMLY text with shimmer -->
   <text x="230" y="155" font-family="'Outfit','Arial Black',sans-serif"
         font-weight="900" font-size="96" fill="url(#trim)" letter-spacing="-3">
     TRIMLY
   </text>
+  <!-- Shimmer highlight across text -->
+  <rect x="-100" y="70" width="80" height="100" fill="white" opacity="0.06"
+        style="animation:shimmer 4s linear infinite"/>
 
   <!-- Tagline -->
   <text x="234" y="200" font-family="'DM Sans','Arial',sans-serif"
         font-weight="700" font-size="22" fill="#FF3AF2" opacity="0.75"
-        letter-spacing="6">SHORT LINKS, BIG VIBES</text>
+        letter-spacing="6" style="animation:pulse 3s ease-in-out infinite">SHORT LINKS, BIG VIBES</text>
 
   <!-- Accent underline -->
   <rect x="234" y="210" width="340" height="4" rx="2" fill="url(#warm)" opacity="0.6"/>
 
-  <!-- Right-side decorative elements -->
-  <g transform="translate(1020, 100)" opacity="0.3">
-    <rect x="0" y="0" width="12" height="12" rx="3" fill="#FFE600" transform="rotate(45 6 6)"/>
-    <rect x="30" y="20" width="8" height="8" rx="2" fill="#FF3AF2" transform="rotate(45 34 24)"/>
-    <rect x="-20" y="40" width="10" height="10" rx="2" fill="#00F5D4" transform="rotate(45 -15 45)"/>
+  <!-- Animated dashed line -->
+  <line x1="234" y1="220" x2="574" y2="220" stroke="url(#cool)" stroke-width="1.5"
+        stroke-dasharray="8 6" opacity="0.4" style="animation:dash 2s linear infinite"/>
+
+  <!-- Right-side spinning diamond -->
+  <g transform="translate(1050, 130)" style="animation:spin 12s linear infinite">
+    <rect x="-8" y="-8" width="16" height="16" rx="3" fill="#FFE600" opacity="0.3" transform="rotate(45)"/>
+  </g>
+  <!-- Floating dot cluster -->
+  <g style="animation:float 4s ease-in-out infinite">
+    <circle cx="980" cy="100" r="5" fill="#FF3AF2" opacity="0.25"/>
+    <circle cx="1000" cy="115" r="3" fill="#00F5D4" opacity="0.2"/>
+    <circle cx="965" cy="120" r="4" fill="#FFE600" opacity="0.2"/>
+  </g>
+  <g style="animation:float 5s ease-in-out infinite 1s">
+    <circle cx="1080" cy="200" r="4" fill="#7B2FFF" opacity="0.2"/>
+    <circle cx="1100" cy="190" r="3" fill="#FF3AF2" opacity="0.15"/>
+    <circle cx="1065" cy="185" r="5" fill="#00F5D4" opacity="0.15"/>
   </g>
 
-  <!-- Made by text -->
+  <!-- Wave line -->
+  <path d="M0 280 Q200 240 400 260 T800 240 T1200 260"
+        fill="none" stroke="url(#cool)" stroke-width="2" opacity="0.12"
+        style="animation:wave 6s ease-in-out infinite"/>
+
+  <!-- Made by -->
   <text x="960" y="280" font-family="'DM Sans','Arial',sans-serif"
         font-weight="600" font-size="13" fill="#FF3AF2" opacity="0.5"
         letter-spacing="1">made with 💗 by mershy</text>
