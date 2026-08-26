@@ -24,6 +24,11 @@ export async function getUrls(user_id) {
 
   if (error) {
     console.error(error);
+    if (error.code === "42P01") {
+      throw new Error(
+        "Database tables not set up yet. Run schema.sql in your Supabase Dashboard → SQL Editor."
+      );
+    }
     throw new Error("Unable to load URLs");
   }
 

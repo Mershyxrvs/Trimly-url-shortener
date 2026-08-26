@@ -15,7 +15,7 @@ const ACCENTS = [
   {border: "border-double border-max-purple border-8", shadow: "shadow-multi"},
 ];
 
-const LinkCard = ({url = [], fetchUrls, index = 0}) => {
+const LinkCard = ({url = [], fetchUrls, index = 0, compact = false}) => {
   const downloadImage = () => {
     const imageUrl = url?.qr;
     const fileName = url?.title; // Desired file name for the downloaded image
@@ -37,6 +37,32 @@ const LinkCard = ({url = [], fetchUrls, index = 0}) => {
 
   const {loading: loadingDelete, fn: fnDelete} = useFetch(deleteUrl, url.id);
   const accent = ACCENTS[index % ACCENTS.length];
+
+  if (compact) {
+    return (
+      <div className={`flex items-center justify-between gap-4 rounded-2xl border-2 ${accent.border} bg-max-muted/60 px-5 py-3 backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-multi-sm`}>
+        <Link to={`/link/${url?.id}`} className="flex flex-1 flex-col gap-0.5 min-w-0">
+          <span className="truncate font-heading text-lg font-black uppercase tracking-tight text-white">
+            {url?.title}
+          </span>
+          <span className="truncate text-sm font-bold text-max-cyan">
+            trimly.in/{url?.custom_url || url?.short_url}
+          </span>
+        </Link>
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={() => {
+            navigator.clipboard.writeText(`https://trimly.in/${url?.short_url}`);
+            toast.success("Copied ✂️");
+          }}
+          className="shrink-0"
+        >
+          <Copy className="h-4 w-4 stroke-[2.5px]" />
+        </Button>
+      </div>
+    );
+  }
 
   return (
     <div

@@ -120,6 +120,14 @@ module.exports = {
           from: {height: "var(--radix-accordion-content-height)"},
           to: {height: "0"},
         },
+        "slide-up": {
+          from: {opacity: "0", transform: "translateY(20px)"},
+          to: {opacity: "1", transform: "translateY(0)"},
+        },
+        "fade-in": {
+          from: {opacity: "0"},
+          to: {opacity: "1"},
+        },
       },
       animation: {
         float: "float 6s ease-in-out infinite",
@@ -131,6 +139,8 @@ module.exports = {
         "bounce-subtle": "bounce-subtle 2s ease-in-out infinite",
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
+        "slide-up": "slide-up 0.4s ease-out both",
+        "fade-in": "fade-in 0.4s ease-out both",
       },
     },
   },
