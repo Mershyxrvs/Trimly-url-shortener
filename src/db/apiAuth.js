@@ -12,13 +12,22 @@ export async function login({email, password}) {
 }
 
 export async function signup({name, email, password, profile_pic}) {
-  const fileName = `dp-${name.split(" ").join("-")}-${Math.random()}`;
+  let profilePicUrl = null;
 
-  const {error: storageError} = await supabase.storage
-    .from("profile_pic")
-    .upload(fileName, profile_pic);
+  /* Upload profile pic only if one was provided — the bucket may not
+     exist yet on a fresh Supabase project, and auth should still work. */
+  if (profile_pic) {
+    const fileName = `dp-${name.split(" ").join("-")}-${Math.random()}`;
+    const {error: storageError} = await supabase.storage
+      .from("profile_pic")
+      .upload(fileName, profile_pic);
 
-  if (storageError) throw new Error(storageError.message);
+    if (!storageError) {
+      profilePicUrl = `${supabaseUrl}/storage/v1/object/public/profile_pic/${fileName}`;
+    } else {
+      console.warn("Profile pic upload failed, continuing without it:", storageError.message);
+    }
+  }
 
   const {data, error} = await supabase.auth.signUp({
     email,
@@ -26,7 +35,7 @@ export async function signup({name, email, password, profile_pic}) {
     options: {
       data: {
         name,
-        profile_pic: `${supabaseUrl}/storage/v1/object/public/profile_pic/${fileName}`,
+        profile_pic: profilePicUrl,
       },
     },
   });
