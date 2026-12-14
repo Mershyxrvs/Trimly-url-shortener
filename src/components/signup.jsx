@@ -15,6 +15,8 @@ import {useNavigate, useSearchParams} from "react-router-dom";
 import {signup} from "@/db/apiAuth";
 import {BeatLoader} from "react-spinners";
 import useFetch from "@/hooks/use-fetch";
+import {UrlState} from "@/context";
+import {PALETTE} from "@/lib/theme";
 
 const Signup = () => {
   let [searchParams] = useSearchParams();
@@ -38,17 +40,20 @@ const Signup = () => {
     }));
   };
 
-  const {loading, error, fn: fnSignup, data} = useFetch(signup, formData);
+  const {loading, error, fn: fnSignup, data} = useFetch(signup);
+  const {fetchUser} = UrlState();
 
   useEffect(() => {
     if (error === null && data) {
-      navigate(`/dashboard?${longLink ? `createNew=${longLink}` : ""}`);
+      fetchUser().finally(() => {
+        navigate(`/dashboard?${longLink ? `createNew=${longLink}` : ""}`);
+      });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [error, loading]);
+  }, [error, data]);
 
   const handleSignup = async () => {
-    setErrors([]);
+    setErrors({});
     try {
       const schema = Yup.object().shape({
         name: Yup.string().required("Name is required"),
@@ -58,11 +63,11 @@ const Signup = () => {
         password: Yup.string()
           .min(6, "Password must be at least 6 characters")
           .required("Password is required"),
-        profile_pic: Yup.mixed().required("Profile picture is required"),
+        profile_pic: Yup.mixed().nullable(),
       });
 
       await schema.validate(formData, {abortEarly: false});
-      await fnSignup();
+      await fnSignup(formData);
     } catch (error) {
       const newErrors = {};
       if (error?.inner) {
@@ -161,7 +166,7 @@ const Signup = () => {
           disabled={loading}
         >
           {loading ? (
-            <BeatLoader size={10} color="#FFE600" />
+            <BeatLoader size={10} color={PALETTE.yellow} />
           ) : (
             "Create Account 🚀"
           )}

@@ -9,9 +9,13 @@
 ## Architecture
 
 - React 18 + Vite, JavaScript only. Path alias `@/` → `src/` (wired in both `vite.config.js` and `jsconfig.json`).
-- Backend is a **remote Supabase project** (auth, `urls`/`clicks` tables, `qrs` + `profile_pic` storage buckets). No migrations or local DB in the repo — schema is managed in the Supabase dashboard.
+- Backend is a **remote Supabase project** (auth, `urls`/`clicks` tables, `qrs` + `profile_pic` storage buckets). No migration tooling — DB changes ship as hand-run SQL:
+  - `supabase/schema.sql` — fresh-project bootstrap (tables + buckets)
+  - `supabase/hardening.sql` — unique indexes, RLS policies, storage rules
+  Apply via Supabase Dashboard → SQL Editor. RLS includes an anon-read policy on `urls` — required by the public redirect flow (`getLongUrl` runs unauthenticated).
 - All routes live in `src/App.jsx` (`createBrowserRouter`). The root-level catch-all `/:id` is the public short-link redirect handler; protected pages are wrapped in `<RequireAuth>`.
 - Both `package-lock.json` and `yarn.lock` are tracked. This workspace uses **npm**; don't introduce yarn commands.
+- **Planned migration: Supabase → AWS** (Lambda + API Gateway + S3). Until then, keep ALL backend calls inside `src/db/*` modules — UI components must never import the supabase client directly (`src/context.jsx` is the only sanctioned exception, for auth-state sync). This keeps the future swap to fetch-based API clients confined to one folder.
 
 ## Environment
 
@@ -28,7 +32,7 @@
 
 ## Lint conventions
 
-- `.eslintrc.cjs`: `react/prop-types` is off (shadcn-style code ships without PropTypes) and `env.node` is on for CommonJS config files.
+- `eslint.config.js` (flat config, ESLint 9): `react/prop-types` is off (shadcn-style code ships without PropTypes), Node globals apply to config files, and `_`-prefixed unused catch vars are ignored (ESLint 8 semantics).
 - ~9 pre-existing `react-hooks/exhaustive-deps` warnings are intentional mount-once data-fetch effects. Do not silence or "fix" them by adding deps — `useFetch` returns a new `fn` each render, so adding it causes infinite refetch loops. Warnings are acceptable; errors are not.
 
 ## Gotchas

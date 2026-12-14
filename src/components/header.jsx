@@ -14,6 +14,7 @@ import {Link, useNavigate} from "react-router-dom";
 import {BarLoader} from "react-spinners";
 import {Button} from "./ui/button";
 import {UrlState} from "@/context";
+import {PALETTE} from "@/lib/theme";
 
 const Header = () => {
   const {loading, fn: fnLogout} = useFetch(logout);
@@ -29,7 +30,7 @@ const Header = () => {
           className="inline-block transition-transform duration-300 hover:rotate-3 hover:scale-110"
         >
           <img
-            src="/logo.png"
+            src="/logo.svg"
             className="h-14 drop-shadow-[0_0_12px_rgba(255,58,242,0.5)] md:h-16"
             alt="Trimly Logo"
           />
@@ -39,11 +40,19 @@ const Header = () => {
             <Button onClick={() => navigate("/auth")}>Login</Button>
           ) : (
             <DropdownMenu>
-              <DropdownMenuTrigger className="w-12 overflow-hidden rounded-full ring-4 ring-max-yellow ring-offset-2 ring-offset-max-bg transition-transform duration-300 hover:scale-110 focus-visible:outline-none focus-visible:ring-max-magenta">
+              <DropdownMenuTrigger
+                aria-label="Account menu"
+                className="w-12 overflow-hidden rounded-full ring-4 ring-max-yellow ring-offset-2 ring-offset-max-bg transition-transform duration-300 hover:scale-110 focus-visible:outline-none focus-visible:ring-max-magenta"
+              >
                 <Avatar>
-                  <AvatarImage src={user?.user_metadata?.profile_pic} />
+                  <AvatarImage src={user?.user_metadata?.profile_pic} alt={user?.user_metadata?.name || "avatar"} />
                   <AvatarFallback className="flex h-12 w-12 items-center justify-center bg-max-purple font-heading text-lg font-black text-white">
-                    PA
+                    {(user?.user_metadata?.name || user?.email || "PA")
+                      .split(" ")
+                      .map((w) => w[0])
+                      .join("")
+                      .slice(0, 2)
+                      .toUpperCase()}
                   </AvatarFallback>
                 </Avatar>
               </DropdownMenuTrigger>
@@ -76,7 +85,7 @@ const Header = () => {
         </div>
       </nav>
       {loading && (
-        <BarLoader className="mb-4" width={"100%"} color="#FF3AF2" height={6} />
+        <BarLoader className="mb-4" width={"100%"} color={PALETTE.magenta} height={6} />
       )}
     </>
   );

@@ -57,7 +57,7 @@ const LandingPage = () => {
       {/* Banner in a tilted polaroid frame */}
       <div className="relative z-10 my-11 w-full rotate-2 transition-transform duration-500 ease-out hover:rotate-1 hover:scale-[1.01] md:px-11">
         <img
-          src="/banner1.jpg"
+          src="/banner.svg"
           className="w-full rounded-3xl border-8 border-max-yellow shadow-multi-lg"
           alt="Trimly app preview"
         />
@@ -80,7 +80,7 @@ const LandingPage = () => {
         >
           <AccordionItem value="item-1">
             <AccordionTrigger>
-              How does the Trimly URL shortener works?
+              How does the Trimly URL shortener work?
             </AccordionTrigger>
             <AccordionContent>
               When you enter a long URL, our system generates a shorter version

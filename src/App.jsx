@@ -1,6 +1,7 @@
 import {RouterProvider, createBrowserRouter} from "react-router-dom";
 import {Toaster} from "sonner";
 import UrlProvider from "./context";
+import {TOAST_STYLE} from "@/lib/theme";
 
 import AppLayout from "./layouts/app-layout";
 import RequireAuth from "./components/require-auth";
@@ -61,15 +62,7 @@ function App() {
       <Toaster
         theme="dark"
         position="top-center"
-        toastOptions={{
-          style: {
-            background: "#2D1B4E",
-            border: "4px solid #FF3AF2",
-            borderRadius: "16px",
-            color: "#FFFFFF",
-            fontWeight: 700,
-          },
-        }}
+        toastOptions={{style: TOAST_STYLE}}
       />
     </UrlProvider>
   );

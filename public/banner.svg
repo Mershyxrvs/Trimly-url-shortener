@@ -1,0 +1,212 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#18113A"/>
+      <stop offset="50%" stop-color="#1A0533"/>
+      <stop offset="100%" stop-color="#0B1628"/>
+    </linearGradient>
+    <linearGradient id="trim" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FF3AF2"/>
+      <stop offset="50%" stop-color="#7B2FFF"/>
+      <stop offset="100%" stop-color="#00F5D4"/>
+    </linearGradient>
+    <linearGradient id="warm" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFE600"/>
+      <stop offset="100%" stop-color="#FF6B35"/>
+    </linearGradient>
+    <linearGradient id="cool" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00F5D4"/>
+      <stop offset="100%" stop-color="#7B2FFF"/>
+    </linearGradient>
+    <linearGradient id="boltGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFE600"/>
+      <stop offset="100%" stop-color="#FF3AF2"/>
+    </linearGradient>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="6" result="blur"/>
+      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+    </filter>
+    <filter id="softglow">
+      <feGaussianBlur stdDeviation="12" result="blur"/>
+      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+    </filter>
+    <filter id="impactglow">
+      <feGaussianBlur stdDeviation="20" result="blur"/>
+      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+    </filter>
+    <clipPath id="banner-clip"><rect width="1200" height="300"/></clipPath>
+  </defs>
+
+  <style>
+    /* Bolt slash-in from top-left */
+    @keyframes boltSlash {
+      0%   { transform: translate(-80px, -60px) rotate(-20deg) scale(0.4); opacity: 0; }
+      40%  { transform: translate(5px, 3px) rotate(2deg) scale(1.08); opacity: 1; }
+      55%  { transform: translate(-2px, -1px) rotate(-1deg) scale(0.97); }
+      70%  { transform: translate(1px, 1px) rotate(0.5deg) scale(1.01); }
+      100% { transform: translate(0, 0) rotate(0) scale(1); opacity: 1; }
+    }
+    @keyframes boltGlow { 0%,100%{filter:url(#glow)} 50%{filter:url(#softglow)} }
+    @keyframes boltFloat { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
+
+    /* Impact flash when bolt lands */
+    @keyframes impactFlash {
+      0%   { opacity: 0; transform: scale(0.3); }
+      15%  { opacity: 0.9; transform: scale(1.4); }
+      40%  { opacity: 0.3; transform: scale(1.8); }
+      100% { opacity: 0; transform: scale(2.5); }
+    }
+
+    /* Chop line slash */
+    @keyframes chopLine {
+      0%   { transform: translateX(-1200px) scaleX(0); opacity: 0; }
+      30%  { transform: translateX(0) scaleX(1); opacity: 0.9; }
+      60%  { transform: translateX(0) scaleX(1); opacity: 0.5; }
+      100% { transform: translateX(200px) scaleX(0.6); opacity: 0; }
+    }
+
+    /* Letters pop in with overshoot */
+    @keyframes letterPop {
+      0%   { transform: translateY(30px) scale(0); opacity: 0; }
+      60%  { transform: translateY(-6px) scale(1.12); opacity: 1; }
+      80%  { transform: translateY(2px) scale(0.96); }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    /* Tagline slide in */
+    @keyframes tagSlide {
+      0%   { transform: translateX(-30px); opacity: 0; }
+      100% { transform: translateX(0); opacity: 0.75; }
+    }
+
+    /* Underline grow */
+    @keyframes underlineGrow {
+      0%   { transform: scaleX(0); transform-origin: left; }
+      100% { transform: scaleX(1); transform-origin: left; }
+    }
+
+    /* Floating shapes drift */
+    @keyframes drift1 { 0%{transform:translate(0,0)} 50%{transform:translate(25px,-18px)} 100%{transform:translate(0,0)} }
+    @keyframes drift2 { 0%{transform:translate(0,0)} 50%{transform:translate(-20px,12px)} 100%{transform:translate(0,0)} }
+    @keyframes drift3 { 0%{transform:translate(0,0)} 50%{transform:translate(15px,20px)} 100%{transform:translate(0,0)} }
+    @keyframes drift4 { 0%{transform:translate(0,0)} 50%{transform:translate(-12px,-22px)} 100%{transform:translate(0,0)} }
+
+    /* Right-side elements pop in */
+    @keyframes popIn {
+      0%   { transform: scale(0) rotate(-30deg); opacity: 0; }
+      60%  { transform: scale(1.3) rotate(5deg); opacity: 0.5; }
+      100% { transform: scale(1) rotate(0deg); opacity: 0.3; }
+    }
+
+    /* Wave */
+    @keyframes wave { 0%{d:path("M0 280 Q200 240 400 260 T800 240 T1200 260")} 50%{d:path("M0 280 Q200 260 400 240 T800 260 T1200 240")} 100%{d:path("M0 280 Q200 240 400 260 T800 240 T1200 260")} }
+
+    /* Dashed line march */
+    @keyframes dash { 0%{stroke-dashoffset:0} 100%{stroke-dashoffset:-40} }
+
+    /* Particle burst */
+    @keyframes burst { 0%{opacity:0;transform:translate(0,0) scale(0)} 30%{opacity:1;transform:scale(1)} 100%{opacity:0;transform:translate(var(--bx),var(--by)) scale(0.2)} }
+
+    /* Ring pulse */
+    @keyframes ringPulse { 0%,100%{r:28;opacity:0.12} 50%{r:36;opacity:0.25} }
+
+    /* Shimmer */
+    @keyframes shimmer { 0%{x:-100} 100%{x:1300} }
+  </style>
+
+  <g clip-path="url(#banner-clip)">
+    <!-- Background -->
+    <rect width="1200" height="300" fill="url(#bg)"/>
+
+    <!-- Floating shapes (appear after bolt lands) -->
+    <g style="opacity:0; animation: boltSlash 0.8s cubic-bezier(0.34,1.56,0.64,1) 0.6s forwards">
+      <circle cx="100" cy="60" r="35" fill="#FF3AF2" opacity="0.1" style="animation:drift1 8s ease-in-out infinite 1s"/>
+      <circle cx="1100" cy="250" r="50" fill="#00F5D4" opacity="0.08" style="animation:drift2 10s ease-in-out infinite 1.2s"/>
+      <circle cx="900" cy="50" r="20" fill="#FFE600" opacity="0.12" style="animation:drift3 7s ease-in-out infinite 0.8s"/>
+      <circle cx="200" cy="240" r="15" fill="#7B2FFF" opacity="0.15" style="animation:drift4 9s ease-in-out infinite 1.4s"/>
+      <circle cx="700" cy="260" r="25" fill="#FF3AF2" opacity="0.06" style="animation:drift1 11s ease-in-out infinite 1.6s"/>
+      <circle cx="500" cy="40" r="18" fill="#00F5D4" opacity="0.08" style="animation:drift2 12s ease-in-out infinite 2s"/>
+    </g>
+
+    <!-- Impact flash (behind bolt) -->
+    <circle cx="145" cy="110" r="30" fill="#FFE600" filter="url(#impactglow)"
+            style="opacity:0; animation: impactFlash 0.6s ease-out 0.45s forwards"/>
+
+    <!-- Pulsing ring (appears after bolt) -->
+    <circle cx="145" cy="110" r="30" fill="none" stroke="#FF3AF2" stroke-width="2"
+            style="opacity:0; animation: ringPulse 3s ease-in-out infinite 1s, boltSlash 0.5s ease 0.8s forwards"/>
+
+    <!-- Lightning bolt — slash in + float + glow -->
+    <g transform="translate(110, 25)" style="animation: boltSlash 0.8s cubic-bezier(0.34,1.56,0.64,1) 0.3s both, boltFloat 5s ease-in-out infinite 1.5s, boltGlow 4s ease-in-out infinite 2s">
+      <path d="M50 0 L22 70 L44 70 L28 125 L82 48 L58 48 Z"
+            fill="url(#boltGrad)" stroke="#FFE600" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M38 20 L30 55 L40 55 L34 85" fill="none" stroke="white" stroke-width="2" opacity="0.35" stroke-linecap="round"/>
+    </g>
+
+    <!-- Particle bursts from bolt impact -->
+    <circle cx="130" cy="55" r="3" fill="#FFE600" style="--bx:-25px;--by:-30px; animation:burst 1.2s ease-out 0.6s forwards; opacity:0"/>
+    <circle cx="155" cy="50" r="2" fill="#FF3AF2" style="--bx:30px;--by:-25px; animation:burst 1.2s ease-out 0.7s forwards; opacity:0"/>
+    <circle cx="140" cy="65" r="2.5" fill="#00F5D4" style="--bx:-20px;--by:25px; animation:burst 1.2s ease-out 0.8s forwards; opacity:0"/>
+    <circle cx="160" cy="45" r="2" fill="#FFE600" style="--bx:22px;--by:-35px; animation:burst 1.2s ease-out 0.65s forwards; opacity:0"/>
+    <circle cx="125" cy="40" r="1.8" fill="#7B2FFF" style="--bx:-30px;--by:-20px; animation:burst 1.2s ease-out 0.75s forwards; opacity:0"/>
+
+    <!-- Chop line slash -->
+    <line x1="100" y1="145" x2="1100" y2="145" stroke="url(#trim)" stroke-width="3" opacity="0"
+          style="animation: chopLine 1s ease-out 0.5s forwards"/>
+
+    <!-- TRIMLY text — letters pop in one by one -->
+    <text x="230" y="155" font-family="'Outfit','Arial Black',sans-serif"
+          font-weight="900" font-size="96" fill="url(#trim)" letter-spacing="-3">
+      <tspan style="animation: letterPop 0.5s cubic-bezier(0.34,1.56,0.64,1) 0.8s both; opacity:0">T</tspan>
+      <tspan style="animation: letterPop 0.5s cubic-bezier(0.34,1.56,0.64,1) 0.88s both; opacity:0">R</tspan>
+      <tspan style="animation: letterPop 0.5s cubic-bezier(0.34,1.56,0.64,1) 0.96s both; opacity:0">I</tspan>
+      <tspan style="animation: letterPop 0.5s cubic-bezier(0.34,1.56,0.64,1) 1.04s both; opacity:0">M</tspan>
+      <tspan style="animation: letterPop 0.5s cubic-bezier(0.34,1.56,0.64,1) 1.12s both; opacity:0">L</tspan>
+      <tspan style="animation: letterPop 0.5s cubic-bezier(0.34,1.56,0.64,1) 1.2s both; opacity:0">Y</tspan>
+    </text>
+
+    <!-- Shimmer across text -->
+    <rect x="-100" y="70" width="80" height="100" fill="white" opacity="0.05"
+          style="animation:shimmer 3.5s linear infinite 2s"/>
+
+    <!-- Tagline slides in -->
+    <text x="234" y="200" font-family="'DM Sans','Arial',sans-serif"
+          font-weight="700" font-size="22" fill="#FF3AF2" opacity="0"
+          letter-spacing="6" style="animation: tagSlide 0.6s ease-out 1.6s forwards">SHORT LINKS, BIG VIBES</text>
+
+    <!-- Underline grows -->
+    <rect x="234" y="210" width="340" height="4" rx="2" fill="url(#warm)" opacity="0.6"
+          style="animation: underlineGrow 0.8s ease-out 1.8s both; transform:scaleX(0); transform-origin:left"/>
+
+    <!-- Dashed underline marches -->
+    <line x1="234" y1="222" x2="574" y2="222" stroke="url(#cool)" stroke-width="1.5"
+          stroke-dasharray="8 6" opacity="0.4" style="animation:dash 2s linear infinite 2s"/>
+
+    <!-- Right-side elements pop in staggered -->
+    <g transform="translate(1050, 130)" style="animation: popIn 0.6s cubic-bezier(0.34,1.56,0.64,1) 1.8s both; transform-origin:center">
+      <rect x="-8" y="-8" width="16" height="16" rx="3" fill="#FFE600" opacity="0.3" transform="rotate(45)"/>
+    </g>
+
+    <g style="opacity:0; animation: boltSlash 0.5s ease 2s forwards">
+      <circle cx="980" cy="100" r="5" fill="#FF3AF2" opacity="0.25" style="animation:drift3 4s ease-in-out infinite 2.5s"/>
+      <circle cx="1000" cy="115" r="3" fill="#00F5D4" opacity="0.2" style="animation:drift4 3.5s ease-in-out infinite 2.7s"/>
+      <circle cx="965" cy="120" r="4" fill="#FFE600" opacity="0.2" style="animation:drift1 4.5s ease-in-out infinite 2.9s"/>
+    </g>
+
+    <g style="opacity:0; animation: boltSlash 0.5s ease 2.2s forwards">
+      <circle cx="1080" cy="200" r="4" fill="#7B2FFF" opacity="0.2" style="animation:drift2 5s ease-in-out infinite 3s"/>
+      <circle cx="1100" cy="190" r="3" fill="#FF3AF2" opacity="0.15" style="animation:drift1 4s ease-in-out infinite 3.2s"/>
+      <circle cx="1065" cy="185" r="5" fill="#00F5D4" opacity="0.15" style="animation:drift3 4.5s ease-in-out infinite 3.4s"/>
+    </g>
+
+    <!-- Wave line -->
+    <path d="M0 280 Q200 240 400 260 T800 240 T1200 260"
+          fill="none" stroke="url(#cool)" stroke-width="2" opacity="0.1"
+          style="animation:wave 6s ease-in-out infinite 1.5s"/>
+
+    <!-- Made by -->
+    <text x="960" y="280" font-family="'DM Sans','Arial',sans-serif"
+          font-weight="600" font-size="13" fill="#FF3AF2" opacity="0"
+          letter-spacing="1" style="animation: tagSlide 0.5s ease-out 2.5s forwards">made with 💗 by mershy</text>
+  </g>
+</svg>

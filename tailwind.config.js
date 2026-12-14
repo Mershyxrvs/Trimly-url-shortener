@@ -1,4 +1,7 @@
 /** @type {import('tailwindcss').Config} */
+// Single source of truth for raw hex values — also consumed by src/lib/theme.js (JS-side charts/toasts)
+const palette = require("./src/lib/palette.json");
+
 module.exports = {
   darkMode: ["class"],
   content: [
@@ -52,14 +55,14 @@ module.exports = {
           foreground: "hsl(var(--card-foreground))",
         },
 
-        /* Dopamine / Maximalist palette */
-        "max-bg": "#0D0D1A",
-        "max-muted": "#2D1B4E",
-        "max-magenta": "#FF3AF2",
-        "max-cyan": "#00F5D4",
-        "max-yellow": "#FFE600",
-        "max-orange": "#FF6B35",
-        "max-purple": "#7B2FFF",
+        /* Dopamine / Maximalist palette — defined in src/lib/palette.json */
+        "max-bg": palette.bg,
+        "max-muted": palette.muted,
+        "max-magenta": palette.magenta,
+        "max-cyan": palette.cyan,
+        "max-yellow": palette.yellow,
+        "max-orange": palette.orange,
+        "max-purple": palette.purple,
       },
       fontFamily: {
         heading: ["Outfit", "sans-serif"],
@@ -120,6 +123,14 @@ module.exports = {
           from: {height: "var(--radix-accordion-content-height)"},
           to: {height: "0"},
         },
+        "slide-up": {
+          from: {opacity: "0", transform: "translateY(20px)"},
+          to: {opacity: "1", transform: "translateY(0)"},
+        },
+        "fade-in": {
+          from: {opacity: "0"},
+          to: {opacity: "1"},
+        },
       },
       animation: {
         float: "float 6s ease-in-out infinite",
@@ -131,6 +142,8 @@ module.exports = {
         "bounce-subtle": "bounce-subtle 2s ease-in-out infinite",
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
+        "slide-up": "slide-up 0.4s ease-out both",
+        "fade-in": "fade-in 0.4s ease-out both",
       },
     },
   },

@@ -1,32 +1,72 @@
 import {UAParser} from "ua-parser-js";
 import supabase from "./supabase";
+import {
+  shouldFallback,
+  localGetClicksForUrls,
+  localGetClicksForUrl,
+  localStoreClick,
+} from "./localFallback";
 
 export async function getClicksForUrls(urlIds) {
-  const {data, error} = await supabase
-    .from("clicks")
-    .select("*")
-    .in("url_id", urlIds);
+  if (!Array.isArray(urlIds) || urlIds.length === 0) return [];
+  try {
+    const {data, error} = await supabase
+      .from("clicks")
+      .select("*")
+      .in("url_id", urlIds);
 
-  if (error) {
-    console.error("Error fetching clicks:", error);
-    return null;
+    if (error) {
+      console.error("Error fetching clicks:", error);
+      if (shouldFallback(error)) return localGetClicksForUrls(urlIds);
+      return [];
+    }
+
+    // Merge remote + offline-only local clicks (see dedupe note below)
+    return [...(data ?? []), ...dedupeLocal(localGetClicksForUrls(urlIds), data ?? [])];
+  } catch (e) {
+    if (shouldFallback(e)) return localGetClicksForUrls(urlIds);
+    return [];
   }
-
-  return data;
 }
 
 export async function getClicksForUrl(url_id) {
-  const {data, error} = await supabase
-    .from("clicks")
-    .select("*")
-    .eq("url_id", url_id);
+  try {
+    const {data, error} = await supabase
+      .from("clicks")
+      .select("*")
+      .eq("url_id", url_id);
 
-  if (error) {
-    console.error(error);
-    throw new Error("Unable to load Stats");
+    if (error) {
+      console.error(error);
+      if (shouldFallback(error)) return localGetClicksForUrl(url_id);
+      throw new Error("Unable to load Stats");
+    }
+
+    return [...(data ?? []), ...dedupeLocal(localGetClicksForUrl(url_id), data ?? [])];
+  } catch (e) {
+    if (shouldFallback(e)) return localGetClicksForUrl(url_id);
+    throw e;
   }
+}
 
-  return data;
+/*
+ * Offline clicks are stored locally ONLY when the remote insert fails, so
+ * normally the stores are disjoint. Legacy builds also stored a local copy
+ * of every successful remote click — drop local rows that match a remote
+ * row on the same fields within a 5s window so old data stops double-counting.
+ */
+function dedupeLocal(localClicks, remoteClicks) {
+  return localClicks.filter(
+    (local) =>
+      !remoteClicks.some(
+        (remote) =>
+          remote.url_id === local.url_id &&
+          remote.city === local.city &&
+          remote.country === local.country &&
+          remote.device === local.device &&
+          Math.abs(new Date(remote.created_at) - new Date(local.created_at)) < 5000
+      )
+  );
 }
 
 /* Hard ceiling on how long a visitor waits before being redirected.
@@ -54,21 +94,39 @@ async function getGeo() {
 }
 
 export const storeClicks = async ({id, originalUrl}) => {
-  if (!id || !originalUrl) return;
+  // Always redirect even if click recording fails or id missing
+  const doRedirect = () => {
+    if (originalUrl) window.location.replace(originalUrl);
+  };
+
+  if (!id || !originalUrl) {
+    doRedirect();
+    return;
+  }
 
   const device = new UAParser().getResult().type || "desktop";
 
   const recordClick = async () => {
+    let city = "Unknown";
+    let country = "Unknown";
     try {
-      const {city, country} = await getGeo();
-      await supabase.from("clicks").insert({
+      ({city, country} = await getGeo());
+      const {error} = await supabase.from("clicks").insert({
         url_id: id,
         city,
         country,
         device,
       });
+      if (error) throw error;
+      // Success → remote only. Storing locally too double-counted every
+      // click in the merged reads above; local is for offline failures.
     } catch (error) {
       console.error("Error recording click:", error);
+      try {
+        localStoreClick({url_id: id, city, country, device});
+      } catch (_e) {
+        // last-resort local store failed too — visitor still redirects
+      }
     }
   };
 
@@ -79,5 +137,5 @@ export const storeClicks = async ({id, originalUrl}) => {
     new Promise((resolve) => setTimeout(resolve, CLICK_RECORDING_TIMEOUT_MS)),
   ]);
 
-  window.location.href = originalUrl;
+  doRedirect();
 };
