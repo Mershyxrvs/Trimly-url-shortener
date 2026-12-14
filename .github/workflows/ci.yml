@@ -88,10 +88,16 @@ jobs:
             VITE_SUPABASE_KEY=${{ secrets.VITE_SUPABASE_KEY }}
             VITE_SHORT_DOMAIN=${{ vars.VITE_SHORT_DOMAIN }}
 
+      - name: Compute lowercase image ref for Trivy
+        id: imgref
+        run: |
+          repo=$(echo "${{ github.repository }}" | tr '[:upper:]' '[:lower:]')
+          echo "ref=ghcr.io/${repo}@${{ steps.build.outputs.digest }}" >> "$GITHUB_OUTPUT"
+
       - name: Scan image (Trivy — fail on HIGH/CRITICAL)
         uses: aquasecurity/trivy-action@v0.36.0
         with:
-          image-ref: ghcr.io/${{ github.repository }}@${{ steps.build.outputs.digest }}
+          image-ref: ${{ steps.imgref.outputs.ref }}
           format: table
           severity: HIGH,CRITICAL
           exit-code: "1"
