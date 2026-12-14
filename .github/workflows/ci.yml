@@ -37,6 +37,11 @@ jobs:
           VITE_SUPABASE_URL: https://placeholder.supabase.co
           VITE_SUPABASE_KEY: placeholder-anon-key
 
+      - name: Dependencies CVE gate (npm audit)
+        # Fails the pipeline on any moderate-or-higher advisory in the full
+        # tree (prod + dev). Currently 0 vulnerabilities at every level.
+        run: npm audit --audit-level=moderate
+
   docker:
     name: Build + Push Image (GHCR)
     needs: lint-build
@@ -69,6 +74,7 @@ jobs:
             type=raw,value=latest,enable={{is_default_branch}}
 
       - name: Build and push
+        id: build
         uses: docker/build-push-action@v6
         with:
           context: .
@@ -81,6 +87,14 @@ jobs:
             VITE_SUPABASE_URL=${{ vars.VITE_SUPABASE_URL }}
             VITE_SUPABASE_KEY=${{ secrets.VITE_SUPABASE_KEY }}
             VITE_SHORT_DOMAIN=${{ vars.VITE_SHORT_DOMAIN }}
+
+      - name: Scan image (Trivy — fail on HIGH/CRITICAL)
+        uses: aquasecurity/trivy-action@0.24.0
+        with:
+          image-ref: ghcr.io/${{ github.repository }}@${{ steps.build.outputs.digest }}
+          format: table
+          severity: HIGH,CRITICAL
+          exit-code: "1"
 
     # ── Phase 2 (intentionally NOT enabled yet) ──────────────────────────────
     # Auto-deploy to a VPS once one exists:

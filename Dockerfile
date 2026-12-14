@@ -34,7 +34,12 @@ RUN npm run build
 # nginx:alpine serving the static bundle only. No Node, no node_modules,
 # no source — the builder stage above is discarded entirely.
 # ─────────────────────────────────────────────────────────────────────────────
-FROM nginx:1.27-alpine AS runtime
+FROM nginx:1.29-alpine AS runtime
+
+# Pull patched Alpine OS packages (Trivy HIGH/CRITICAL gate in CI) — the
+# published base image lags the Alpine security repos by weeks.
+# Cache/index cleanup in the same layer keeps the upgrade from bloating the image.
+RUN apk update && apk upgrade --no-cache && rm -rf /var/cache/apk/*
 
 COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=builder /app/dist /usr/share/nginx/html

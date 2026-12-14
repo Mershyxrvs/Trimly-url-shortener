@@ -32,7 +32,7 @@
 
 ## Lint conventions
 
-- `.eslintrc.cjs`: `react/prop-types` is off (shadcn-style code ships without PropTypes) and `env.node` is on for CommonJS config files.
+- `eslint.config.js` (flat config, ESLint 9): `react/prop-types` is off (shadcn-style code ships without PropTypes), Node globals apply to config files, and `_`-prefixed unused catch vars are ignored (ESLint 8 semantics).
 - ~9 pre-existing `react-hooks/exhaustive-deps` warnings are intentional mount-once data-fetch effects. Do not silence or "fix" them by adding deps — `useFetch` returns a new `fn` each render, so adding it causes infinite refetch loops. Warnings are acceptable; errors are not.
 
 ## Gotchas

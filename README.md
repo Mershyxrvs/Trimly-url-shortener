@@ -30,7 +30,6 @@ Made with 💗 by **Mershy**
 - [Troubleshooting](#-troubleshooting)
 - [Roadmap](#-roadmap)
 - [Project docs](#-project-docs)
-- [Credits](#-credits)
 
 ---
 
@@ -267,7 +266,7 @@ clicks (
 ├── tailwind.config.js          # Design tokens (max-* palette, shadows, animations)
 ├── postcss.config.js
 ├── components.json             # shadcn config (primitives are hand-restyled)
-├── .eslintrc.cjs               # ESLint (prop-types off, react-refresh warn)
+├── eslint.config.js            # ESLint flat config (prop-types off, react-refresh warn)
 ├── .env.example                # Env var template (never commit real keys)
 ├── vercel.json                 # Vercel SPA rewrite
 ├── .htaccess                   # Apache SPA rewrite (root)
@@ -455,11 +454,5 @@ See [`PLAN.md`](./PLAN.md) for the detailed, phased roadmap.
 | [`supabase/schema.sql`](./supabase/schema.sql) · [`supabase/hardening.sql`](./supabase/hardening.sql) | Hand-run database setup |
 
 ---
-
-## 🙇 Credits
-
-Built from the RoadsideCoder URL-shortener tutorial, then redesigned and hardened into its own thing.
-
-Made with 💗 by **Mershy**.
 
 _License: not yet specified — add a `LICENSE` file before distributing._
