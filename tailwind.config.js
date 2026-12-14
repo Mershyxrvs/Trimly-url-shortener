@@ -1,4 +1,7 @@
 /** @type {import('tailwindcss').Config} */
+// Single source of truth for raw hex values — also consumed by src/lib/theme.js (JS-side charts/toasts)
+const palette = require("./src/lib/palette.json");
+
 module.exports = {
   darkMode: ["class"],
   content: [
@@ -52,14 +55,14 @@ module.exports = {
           foreground: "hsl(var(--card-foreground))",
         },
 
-        /* Dopamine / Maximalist palette */
-        "max-bg": "#0D0D1A",
-        "max-muted": "#2D1B4E",
-        "max-magenta": "#FF3AF2",
-        "max-cyan": "#00F5D4",
-        "max-yellow": "#FFE600",
-        "max-orange": "#FF6B35",
-        "max-purple": "#7B2FFF",
+        /* Dopamine / Maximalist palette — defined in src/lib/palette.json */
+        "max-bg": palette.bg,
+        "max-muted": palette.muted,
+        "max-magenta": palette.magenta,
+        "max-cyan": palette.cyan,
+        "max-yellow": palette.yellow,
+        "max-orange": palette.orange,
+        "max-purple": palette.purple,
       },
       fontFamily: {
         heading: ["Outfit", "sans-serif"],

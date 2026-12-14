@@ -1,0 +1,43 @@
+# Trimly on a small VPS: Caddy (front door) → app (nginx serving the SPA).
+# The database is hosted Supabase for now (see DEPLOYMENT.md § Supabase);
+# the self-hosted Supabase stack is documented there as a Phase-2 profile.
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        # Vite bakes these in at build time. Copy .env.example → .env on the
+        # VPS (or export in CI) — the anon/publishable key only, never service-role.
+        VITE_SUPABASE_URL: ${VITE_SUPABASE_URL:-}
+        VITE_SUPABASE_KEY: ${VITE_SUPABASE_KEY:-}
+        VITE_SHORT_DOMAIN: ${VITE_SHORT_DOMAIN:-}
+    # When deploying the GHCR image instead of building on the VPS:
+    #   TRIMLY_IMAGE=ghcr.io/mershyxrvs/trimly-url-shortener:<tag> docker compose pull app
+    image: ${TRIMLY_IMAGE:-trimly:local}
+    restart: unless-stopped
+    expose:
+      - "80" # internal only — Caddy is the only public entry point
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/healthz"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data      # TLS certs live here — back this up / never wipe carelessly
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:

@@ -30,7 +30,7 @@ const UrlProvider = ({children}) => {
     return () => subscription.unsubscribe();
   }, [fetchUser]);
 
-  const isAuthenticated = user?.role === "authenticated";
+  const isAuthenticated = !!user;
 
   return (
     <UrlContext.Provider value={{user, fetchUser, loading, isAuthenticated}}>

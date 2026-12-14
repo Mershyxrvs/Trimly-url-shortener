@@ -8,23 +8,21 @@ import {useParams} from "react-router-dom";
 const RedirectLink = () => {
   const {id} = useParams();
 
-  const {loading, data, error, fn} = useFetch(getLongUrl, id);
+  const {loading, data, error, fn} = useFetch(getLongUrl);
 
-  const {fn: fnStats} = useFetch(storeClicks, {
-    id: data?.id,
-    originalUrl: data?.original_url,
-  });
+  const {fn: fnStats} = useFetch(storeClicks);
 
   useEffect(() => {
-    fn();
-  }, []);
+    fn(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id]);
 
   useEffect(() => {
     if (!loading && !error && data) {
-      fnStats();
+      fnStats({id: data.id, originalUrl: data.original_url});
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [loading]);
+  }, [loading, data, error]);
 
   /* Unknown or errored lookup — say so instead of spinning forever */
   if (error || (loading === false && !data)) {

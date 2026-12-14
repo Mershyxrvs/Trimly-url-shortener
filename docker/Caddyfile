@@ -1,0 +1,21 @@
+# Caddy is the front door: it terminates (future) TLS and reverse-proxies
+# to the app container. nginx inside the app container only serves files.
+#
+# No VPS/domain yet → HTTP on :80 works by IP/localhost as-is.
+# Once you own a domain: point its A record at the VPS, replace the block
+# below with `example.com { reverse_proxy app:80 }`, and Caddy will obtain
+# and renew a Let's Encrypt certificate automatically. Nothing else changes.
+
+:80 {
+	encode gzip
+	reverse_proxy app:80
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+	}
+}
+
+# --- With a domain (uncomment, replace host, comment out the :80 block) ---
+# example.com {
+# 	encode gzip
+# 	reverse_proxy app:80
+# }

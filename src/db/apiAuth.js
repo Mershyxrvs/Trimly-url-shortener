@@ -17,13 +17,21 @@ export async function signup({name, email, password, profile_pic}) {
   /* Upload profile pic only if one was provided — the bucket may not
      exist yet on a fresh Supabase project, and auth should still work. */
   if (profile_pic) {
-    const fileName = `dp-${name.split(" ").join("-")}-${Math.random()}`;
+    const safeName = String(name || "user")
+      .trim()
+      .replace(/[^a-z0-9-_]/gi, "-")
+      .slice(0, 30) || "user";
+    const ext = profile_pic.name?.split(".").pop()?.toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+    const fileName = `${safeName}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
     const {error: storageError} = await supabase.storage
       .from("profile_pic")
       .upload(fileName, profile_pic);
 
     if (!storageError) {
-      profilePicUrl = `${supabaseUrl}/storage/v1/object/public/profile_pic/${fileName}`;
+      const {
+        data: {publicUrl},
+      } = supabase.storage.from("profile_pic").getPublicUrl(fileName);
+      profilePicUrl = publicUrl;
     } else {
       console.warn("Profile pic upload failed, continuing without it:", storageError.message);
     }
@@ -66,6 +74,7 @@ export async function logout() {
  */
 export async function checkSupabaseConnection() {
   try {
+    if (!supabaseUrl) return false;
     const res = await fetch(`${supabaseUrl}/rest/v1/`, {
       method: "HEAD",
       signal: AbortSignal.timeout(8000),

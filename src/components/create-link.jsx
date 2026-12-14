@@ -18,17 +18,9 @@ import {BeatLoader} from "react-spinners";
 import {UrlState} from "@/context";
 import {QRCode} from "react-qrcode-logo";
 import {toast} from "sonner";
-
-const RESERVED_CODES = new Set([
-  "auth",
-  "dashboard",
-  "link",
-  "api",
-  "admin",
-  "login",
-  "signup",
-  "404",
-]);
+import {RESERVED_CODES} from "@/db/apiUrls";
+import {getShortHostLabel} from "@/lib/utils";
+import {PALETTE} from "@/lib/theme";
 
 export function CreateLink() {
   const {user} = UrlState();
@@ -47,18 +39,20 @@ export function CreateLink() {
   });
 
   const schema = yup.object().shape({
-    title: yup.string().required("Title is required"),
+    title: yup.string().trim().required("Title is required").max(100, "Title must be ≤100 chars"),
     longUrl: yup
       .string()
+      .trim()
       .url("Must be a valid URL")
       .matches(/^https?:\/\//i, "Must start with http:// or https://")
       .required("Long URL is required"),
     customUrl: yup
       .string()
-      .matches(
-        /^[a-zA-Z0-9][a-zA-Z0-9-_]{2,29}$/,
-        "3–30 characters: letters, numbers, - or _"
-      )
+      .trim()
+      .test("custom-format", "3–30 characters: letters, numbers, - or _", (value) => {
+        if (!value) return true;
+        return /^[a-zA-Z0-9][a-zA-Z0-9-_]{2,29}$/.test(value);
+      })
       .test(
         "not-reserved",
         "That custom link is reserved",
@@ -78,7 +72,7 @@ export function CreateLink() {
     error,
     data,
     fn: fnCreateUrl,
-  } = useFetch(createUrl, {...formValues, user_id: user.id});
+  } = useFetch(createUrl);
 
   useEffect(() => {
     if (error === null && data) {
@@ -92,22 +86,52 @@ export function CreateLink() {
   }, [error, data]);
 
   const createNewLink = async () => {
-    setErrors([]);
+    setErrors({});
     try {
       await schema.validate(formValues, {abortEarly: false});
 
-      const canvas = ref.current.canvasRef.current;
-      const blob = await new Promise((resolve) => canvas.toBlob(resolve));
+      if (!user?.id) {
+        toast.error("You must be logged in — please login again");
+        return;
+      }
 
-      await fnCreateUrl(blob);
+      // QR is best-effort: if canvas isn't ready, still create the link without QR
+      let blob = null;
+      const canvas = ref.current?.canvasRef?.current;
+      if (canvas) {
+        blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+      } else {
+        // Canvas not ready (e.g., hidden by validation) — wait a tick and retry
+        for (let i = 0; i < 5; i++) {
+          await new Promise((r) => setTimeout(r, 120));
+          const c = ref.current?.canvasRef?.current;
+          if (c) {
+            blob = await new Promise((resolve) => c.toBlob(resolve, "image/png"));
+            break;
+          }
+        }
+        if (!blob) console.warn("QR canvas not ready — creating link without QR");
+      }
+
+      await fnCreateUrl({...formValues, user_id: user.id}, blob);
     } catch (e) {
       const newErrors = {};
-
-      e?.inner?.forEach((err) => {
-        newErrors[err.path] = err.message;
-      });
-
-      setErrors(newErrors);
+      if (e?.inner) {
+        e.inner.forEach((err) => {
+          newErrors[err.path] = err.message;
+        });
+        setErrors(newErrors);
+        // Also toast first validation error for visibility
+        if (e.inner[0]?.message) toast.error(e.inner[0].message);
+      } else if (e?.path) {
+        setErrors({[e.path]: e.message});
+        toast.error(e.message);
+      } else {
+        const msg = e?.message || "Validation failed";
+        // Don't clobber field errors — surface as toast
+        toast.error(msg);
+        console.error("createLink error:", e);
+      }
     }
   };
 
@@ -131,8 +155,8 @@ export function CreateLink() {
               ref={ref}
               size={250}
               value={formValues?.longUrl}
-              bgColor="#2D1B4E"
-              fgColor="#00F5D4"
+              bgColor={PALETTE.muted}
+              fgColor={PALETTE.cyan}
             />
           </div>
         )}
@@ -153,7 +177,7 @@ export function CreateLink() {
         {errors.longUrl && <Error message={errors.longUrl} />}
         <div className="flex items-center gap-2">
           <span className="shrink-0 rounded-full border-4 border-dashed border-max-purple bg-max-muted px-4 py-2.5 font-heading font-black tracking-wide text-white">
-            trimly.in
+            {getShortHostLabel()}
           </span>
           <span className="text-2xl font-black text-max-yellow">/</span>
           <Input
@@ -171,7 +195,7 @@ export function CreateLink() {
             onClick={createNewLink}
             disabled={loading}
           >
-            {loading ? <BeatLoader size={10} color="#FFE600" /> : "Create 🚀"}
+            {loading ? <BeatLoader size={10} color={PALETTE.yellow} /> : "Create 🚀"}
           </Button>
         </DialogFooter>
       </DialogContent>

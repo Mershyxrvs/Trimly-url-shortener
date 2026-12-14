@@ -8,61 +8,61 @@ import {
   ResponsiveContainer,
   CartesianGrid,
 } from "recharts";
+import {
+  PALETTE,
+  CHART_TOOLTIP_STYLE,
+  CHART_AXIS_TICK,
+  CHART_GRID_STROKE,
+} from "@/lib/theme";
 
-const tooltipStyle = {
-  backgroundColor: "#2D1B4E",
-  border: "3px solid #FF3AF2",
-  borderRadius: "12px",
-  color: "#FFFFFF",
-  fontWeight: "bold",
-};
-
-export default function Location({stats = []}) {
+export default function LocationStats({stats = []}) {
+  if (!Array.isArray(stats) || stats.length === 0) {
+    return <div className="py-8 text-center text-white/60">No location data yet</div>;
+  }
   const cityCount = stats.reduce((acc, item) => {
-    if (acc[item.city]) {
-      acc[item.city] += 1;
-    } else {
-      acc[item.city] = 1;
-    }
+    const key = item.city || "Unknown";
+    acc[key] = (acc[key] || 0) + 1;
     return acc;
   }, {});
 
-  const cities = Object.entries(cityCount).map(([city, count]) => ({
-    city,
-    count,
-  }));
+  const cities = Object.entries(cityCount)
+    .map(([city, count]) => ({
+      city,
+      count,
+    }))
+    .sort((a, b) => b.count - a.count);
 
   return (
     <div style={{width: "100%", height: 300}}>
       <ResponsiveContainer>
         <LineChart width={700} height={300} data={cities.slice(0, 5)}>
-          <CartesianGrid strokeDasharray="4 4" stroke="rgba(255,255,255,0.1)" />
+          <CartesianGrid strokeDasharray="4 4" stroke={CHART_GRID_STROKE} />
           <XAxis
             dataKey="city"
-            stroke="#00F5D4"
-            tick={{fill: "#FFFFFF", fontWeight: 700}}
+            stroke={PALETTE.cyan}
+            tick={CHART_AXIS_TICK}
             tickLine={false}
           />
           <YAxis
-            stroke="#FFE600"
+            stroke={PALETTE.yellow}
             allowDecimals={false}
-            tick={{fill: "#FFFFFF", fontWeight: 700}}
+            tick={CHART_AXIS_TICK}
             tickLine={false}
           />
           <Tooltip
-            contentStyle={tooltipStyle}
-            labelStyle={{color: "#00F5D4", fontWeight: 900}}
-            cursor={{stroke: "#FF3AF2", strokeWidth: 2}}
+            contentStyle={CHART_TOOLTIP_STYLE}
+            labelStyle={{color: PALETTE.cyan, fontWeight: 900}}
+            cursor={{stroke: PALETTE.magenta, strokeWidth: 2}}
           />
-          <Legend wrapperStyle={{fontWeight: 700, color: "#FFFFFF"}} />
+          <Legend wrapperStyle={{fontWeight: 700, color: PALETTE.white}} />
           <Line
             type="monotone"
             dataKey="count"
             name="Clicks"
-            stroke="#FF3AF2"
+            stroke={PALETTE.magenta}
             strokeWidth={4}
-            dot={{fill: "#FFE600", r: 6, stroke: "#7B2FFF", strokeWidth: 2}}
-            activeDot={{fill: "#00F5D4", r: 8, stroke: "#FF3AF2", strokeWidth: 2}}
+            dot={{fill: PALETTE.yellow, r: 6, stroke: PALETTE.purple, strokeWidth: 2}}
+            activeDot={{fill: PALETTE.cyan, r: 8, stroke: PALETTE.magenta, strokeWidth: 2}}
           />
         </LineChart>
       </ResponsiveContainer>

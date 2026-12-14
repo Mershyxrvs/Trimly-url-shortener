@@ -80,7 +80,7 @@ const LandingPage = () => {
         >
           <AccordionItem value="item-1">
             <AccordionTrigger>
-              How does the Trimly URL shortener works?
+              How does the Trimly URL shortener work?
             </AccordionTrigger>
             <AccordionContent>
               When you enter a long URL, our system generates a shorter version

@@ -1,21 +1,17 @@
 import {Link2, Sparkles, Zap} from "lucide-react";
 import {CreateLink} from "./create-link";
+import FloatingShapes from "./floating-shapes";
 
 const EmptyState = () => {
   return (
     <div className="relative flex flex-col items-center gap-8 rounded-3xl border-4 border-dashed border-max-purple bg-max-muted/40 px-8 py-20 text-center backdrop-blur-sm">
-      {/* Floating decorative icons */}
-      <Sparkles
-        aria-hidden="true"
-        className="absolute top-6 left-8 h-10 w-10 stroke-[2px] text-max-magenta opacity-40 animate-float"
-      />
-      <Zap
-        aria-hidden="true"
-        className="absolute top-10 right-10 h-8 w-8 stroke-[2px] text-max-cyan opacity-30 animate-float-reverse fill-current"
-      />
-      <Sparkles
-        aria-hidden="true"
-        className="absolute bottom-8 left-12 h-7 w-7 stroke-[2px] text-max-yellow opacity-25 animate-wiggle"
+      {/* Floating decorative icons — shared component per AGENTS.md design rules */}
+      <FloatingShapes
+        shapes={[
+          {Icon: Sparkles, className: "top-6 left-8 h-10 w-10 text-max-magenta opacity-40 animate-float"},
+          {Icon: Zap, className: "top-10 right-10 h-8 w-8 text-max-cyan opacity-30 animate-float-reverse fill-current"},
+          {Icon: Sparkles, className: "bottom-8 left-12 h-7 w-7 text-max-yellow opacity-25 animate-wiggle"},
+        ]}
       />
 
       {/* Main icon with glow */}
